@@ -1,0 +1,51 @@
+{
+  "name": "universal-container-vue",
+  "type": "module",
+  "version": "1.0.2",
+  "description": "A universal container component for functional Vue 3",
+  "author": "Max Frolov<max.frolov.v@protonmail.com>",
+  "license": "ISC",
+  "homepage": "https://github.com/MoloF/universal-container-vue",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MoloF/universal-container-vue.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MoloF/universal-container-vue/issues"
+  },
+  "keywords": [
+    "vue",
+    "vue3",
+    "container",
+    "dialog",
+    "popup",
+    "controller",
+    "type-safe"
+  ],
+  "main": "./dist/vue-universal-container.umd.js",
+  "module": "./dist/vue-universal-container.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite --config vite.config.playground.ts",
+    "build": "vue-tsc && vite build",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "vue": "^3.0.0"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^5.4.1",
+    "@types/node": "^24.7.0",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "@vue/tsconfig": "^0.8.1",
+    "eslint": "^9.37.0",
+    "eslint-plugin-format": "^1.0.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9",
+    "vue": "^3.5.22",
+    "vue-tsc": "^3.1.1"
+  }
+}
