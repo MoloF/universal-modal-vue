@@ -1,7 +1,11 @@
 <script setup lang="ts">
+defineProps<{
+  show: boolean
+}>()
+
 const emit = defineEmits<{
-  (e: 'close'): void
-  (e: 'cancel', reason: unknown): void
+  close: []
+  cancel: [result: Error]
 }>()
 
 function onClickOutside() {
@@ -14,7 +18,10 @@ function onClickClose() {
 </script>
 
 <template>
-  <div class="modal">
+  <div
+    v-show="show"
+    class="modal"
+  >
     <div class="overlay" @click="onClickOutside" />
     <div class="content">
       <h1>Basic Modal without layout</h1>

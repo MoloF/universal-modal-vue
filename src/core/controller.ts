@@ -1,47 +1,46 @@
 import type { Component } from 'vue'
 
-import type { BaseEntityController, EntityContainer, EntityController } from './types'
+import type { EntityContainer, EntityController } from './types'
+
+/**
+ * Generate entity id
+ */
+function generateEntityId(): string {
+  return `entity-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
+}
 
 /**
  * Entity controller implementation
+ * Move from class to function to avoid type errors with open method
  */
-class EntityControllerImpl<I, O> implements BaseEntityController<I, O> {
-  constructor(
-    private readonly mediator: EntityContainer,
-    private readonly component: Component,
-  ) {
+function EntityControllerImpl<I, O>(mediator: EntityContainer, component: Component): EntityController<I, O> {
+  const entityId = generateEntityId()
+
+  function open(props?: I) {
+    return mediator.open<I, O>(entityId, component, props ?? null as I)
   }
 
-  private entityId: string | null = null
-
-  open(props?: I): Promise<O> {
-    const { id, promise } = this.mediator.open<I, O>(
-      this.component,
-      props as I,
-    )
-    this.entityId = id
-    return promise
+  function close(result: O) {
+    return mediator.close(entityId, result)
   }
 
-  close(result: O) {
-    const { entityId } = this
-    if (!entityId) {
-      return
-    }
-    this.entityId = null
-    return this.mediator.close(entityId, result)
+  function cancel(reason: unknown) {
+    return mediator.cancel(entityId, reason)
   }
 
-  cancel(reason: unknown) {
-    const { entityId } = this
-    if (!entityId) {
-      return
-    }
-    this.entityId = null
-    return this.mediator.cancel(entityId, reason)
+  function destroy() {
+    return mediator.destroy(entityId)
+  }
+
+  return {
+    entityId,
+    open: open as EntityController<I, O>['open'],
+    close,
+    cancel,
+    destroy,
   }
 }
 
 export function createEntityController<I, O>(mediator: EntityContainer, component: Component) {
-  return new EntityControllerImpl<I, O>(mediator, component) satisfies EntityController<I, O>
+  return EntityControllerImpl<I, O>(mediator, component)
 }

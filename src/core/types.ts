@@ -9,6 +9,7 @@ import type { ExtractError } from './factory'
  */
 export interface EntityInstance<I = unknown, O = unknown> {
   id: string
+  show: boolean
   component: Component
   props: I
   resolve: (value: O) => void
@@ -19,9 +20,10 @@ export interface EntityInstance<I = unknown, O = unknown> {
  * Low-level interface for working with entities
  */
 export interface EntityContainer {
-  open: <I, O>(component: Component, props: I) => { id: string, promise: Promise<O> }
+  open: <I, O>(id: string, component: Component, props: I) => Promise<O>
   close: <T>(id: string, result?: T) => void
   cancel: (id: string, reason?: unknown) => void
+  destroy: (id: string) => void
   closeAll: () => void
   getEntities: () => EntityInstance[]
 }
@@ -33,16 +35,14 @@ export interface EntityContainer {
 /**
  * High-level interface for working with entities
  */
-export interface BaseEntityController<I = unknown, O = unknown> {
-  open: (props: I) => Promise<O>
+export interface EntityController<I, O> {
+  entityId: string
+  open: I extends ExtractError
+    ? () => Promise<O>
+    : (props: I) => Promise<O>
   close: (result: O) => void
   cancel: (reason: unknown) => void
+  destroy: () => void
 }
-
-// It's annoying to pass an argument for the open method, so we make such a hack
-export type EntityController<I, O> = BaseEntityController<I, O>
-  & I extends ExtractError
-  ? { open: () => Promise<O> }
-  : { open: (props: I) => Promise<O> }
 
 // #endregion

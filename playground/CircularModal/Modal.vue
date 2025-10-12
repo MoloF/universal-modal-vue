@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { circularModal } from '.'
+import { useCircularModal } from '.'
 
 const props = defineProps<{
+  show: boolean
   input: {
     level: number
   }
 }>()
 
 const emit = defineEmits<{
-  (e: 'close'): void
-  (e: 'cancel', result: Error): void
+  close: []
+  cancel: [result: Error]
 }>()
 
 function onClickCancel() {
@@ -20,6 +21,8 @@ function onClickClose() {
   emit('close')
 }
 
+const circularModal = useCircularModal()
+
 async function onClickOpenNewModal() {
   await circularModal.open({
     level: props.input.level + 1,
@@ -28,10 +31,13 @@ async function onClickOpenNewModal() {
 </script>
 
 <template>
-  <div class="modal">
+  <div
+    v-show="show"
+    class="modal"
+  >
     <div class="overlay" @click="onClickCancel" />
     <div class="content">
-      <h1>Circular Modal - #{{ input.level + 1 }}</h1>
+      <h1>Circular Modal - #{{ input.level + 1 }} - {{ show }}</h1>
       <div class="actions">
         <button @click="onClickClose">
           Close

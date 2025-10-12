@@ -1,13 +1,14 @@
 <script setup lang="ts">
 defineProps<{
+  show: boolean
   input: {
     name: string
   }
 }>()
 
 const emit = defineEmits<{
-  (e: 'close', result?: 'delete'): void
-  (e: 'cancel', result: Error): void
+  close: [result?: 'delete']
+  cancel: [result: Error]
 }>()
 
 function onClickCancel() {
@@ -24,7 +25,10 @@ function onClickConfirm() {
 </script>
 
 <template>
-  <div class="modal">
+  <div
+    v-show="show"
+    class="modal"
+  >
     <div class="overlay" @click="onClickCancel" />
     <div class="content">
       <h1>Many Results Modal - {{ input.name }}</h1>

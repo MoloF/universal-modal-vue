@@ -8,16 +8,14 @@ const entities = computed(() => entityContainer.getEntities())
 
 <template>
   <Teleport to="body">
-    <template
+    <Component
+      :is="entity.component"
       v-for="entity in entities"
       :key="entity.id"
-    >
-      <Component
-        :is="entity.component"
-        :input="entity.props"
-        @close="entityContainer.close(entity.id, $event)"
-        @cancel="entityContainer.cancel(entity.id, $event)"
-      />
-    </template>
+      :input="entity.props"
+      :show="entity.show"
+      @close="entityContainer.close(entity.id, $event)"
+      @cancel="entityContainer.cancel(entity.id, $event)"
+    />
   </Teleport>
 </template>

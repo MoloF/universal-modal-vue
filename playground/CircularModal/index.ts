@@ -4,4 +4,4 @@ import { createEntityFactory } from '@/index'
 
 const Modal = defineAsyncComponent(() => import('./Modal.vue'))
 
-export const circularModal = createEntityFactory(Modal)
+export const useCircularModal = createEntityFactory(Modal)

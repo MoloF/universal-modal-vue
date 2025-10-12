@@ -1,6 +1,6 @@
 import type { Component, ComponentInstance } from 'vue'
 
-import { markRaw } from 'vue'
+import { markRaw, onUnmounted } from 'vue'
 
 import type { EntityController } from './types'
 
@@ -14,14 +14,9 @@ export type ExtractError = '__error'
  * Run all keys on the InputName,
  * if it matches, return the type of the value
  */
-export type ExtractInputFromProps<T, InputName = 'input'>
-  = T extends {
-    [K in keyof T as K extends InputName
-      ? K
-      : ExtractError
-    ]: infer R // Here we extract the value
-  }
-    ? R
+export type ExtractInputFromProps<T, K extends PropertyKey = 'input'>
+  = K extends keyof T
+    ? T[K]
     : ExtractError
 
 /**
@@ -29,20 +24,32 @@ export type ExtractInputFromProps<T, InputName = 'input'>
  * Run all keys on the OutputName,
  * if it matches, return the type of the argument from the callback function
  */
-export type ExtractOutputFromProps<T, OutputName = 'onClose'>
-  = T extends {
-    [K in keyof T as K extends OutputName
-      ? K
-      : never
-    ]: (result: infer R) => any // Here we extract the result
-  }
+export type ExtractOutputFromProps<T, K extends PropertyKey = 'onClose'> = K extends keyof T
+  ? NonNullable<T[K]> extends ((result: infer R) => any)
     ? R
     : never
+  : never
 
 /**
  * Extract props type from component
  */
 export type ExtractPropsFromComponent<T extends Component> = ComponentInstance<T>['$props']
+
+/**
+ * Create entity composable
+ */
+export function createEntityComposable<I, O>(component: Component): EntityController<I, O> {
+  const controller = createEntityController<I, O>(
+    entityContainer,
+    markRaw(component),
+  )
+
+  onUnmounted(() => {
+    entityContainer.destroy(controller.entityId)
+  })
+
+  return controller
+}
 
 /**
  * Create entity factory
@@ -52,9 +59,6 @@ export function createEntityFactory<
   P = ExtractPropsFromComponent<C>,
   I = ExtractInputFromProps<P>,
   O = ExtractOutputFromProps<P>,
->(component: C): EntityController<I, O> {
-  return createEntityController<I, O>(
-    entityContainer,
-    markRaw(component),
-  )
+>(component: C): () => EntityController<I, O> {
+  return () => createEntityComposable<I, O>(component)
 }

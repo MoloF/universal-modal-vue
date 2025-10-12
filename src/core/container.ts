@@ -10,59 +10,67 @@ import type { EntityContainer, EntityInstance } from './types'
 class EntityContainerImpl implements EntityContainer {
   private entities = ref<Map<string, EntityInstance<any, any>>>(new Map())
 
-  private generateId(): string {
-    return `entity-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
-  }
-
   /**
    * Open entity and get promise with result
    */
   open<I, O>(
+    id: string,
     component: Component,
     props: I,
-  ): { id: string, promise: Promise<O> } {
-    const id = this.generateId()
-
-    const promise = new Promise<O>((resolve, reject) => {
-      this.entities.value.set(id, {
-        id,
-        component,
-        props,
-        resolve,
-        reject,
-      })
+  ): Promise<O> {
+    return new Promise<O>((resolve, reject) => {
+      // TODO: Is it necessary to add some kind of check to complete the previous result?
+      if (this.entities.value.has(id)) {
+        const entity = this.entities.value.get(id)!
+        entity.resolve = resolve
+        entity.reject = reject
+        entity.show = true
+      }
+      else {
+        this.entities.value.set(id, {
+          id,
+          show: true,
+          component,
+          props,
+          resolve,
+          reject,
+        })
+      }
     })
-
-    return {
-      id,
-      promise,
-    }
   }
 
   /**
-   * Close entity with result
+   * Resolve entity with result
    */
   close(entityId: string, result: unknown): void {
-    if (!this.entities.value.has(entityId)) {
-      return
+    if (this.entities.value.has(entityId)) {
+      const entity = this.entities.value.get(entityId)!
+      entity.show = false
+      entity.resolve(result)
     }
-
-    const entity = this.entities.value.get(entityId)!
-    entity.resolve(result)
-    this.entities.value.delete(entityId)
   }
 
   /**
-   * Close entity with error
+   * Reject entity with error
    */
   cancel(entityId: string, reason?: unknown): void {
+    if (this.entities.value.has(entityId)) {
+      const entity = this.entities.value.get(entityId)!
+      entity.show = false
+      entity.reject(reason)
+    }
+  }
+
+  /**
+   * Destroy entity
+   */
+  destroy(entityId: string): void {
+    console.log('destroy', entityId, this.entities.value)
     if (!this.entities.value.has(entityId)) {
       return
     }
 
-    const entity = this.entities.value.get(entityId)!
-    entity.reject(reason)
-
+    this.entities.value.get(entityId)!.reject('Entity destroyed')
     this.entities.value.delete(entityId)
   }
 
