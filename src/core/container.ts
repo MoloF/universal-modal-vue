@@ -65,7 +65,6 @@ class EntityContainerImpl implements EntityContainer {
    * Destroy entity
    */
   destroy(entityId: string): void {
-    console.log('destroy', entityId, this.entities.value)
     if (!this.entities.value.has(entityId)) {
       return
     }
